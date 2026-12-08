@@ -27,6 +27,7 @@
     "widgetErrSubjectRequired": "Укажите тему",
     "widgetErrSubjectTooLong": "Тема слишком длинная",
     "widgetErrDescriptionRequired": "Укажите описание",
+    "widgetErrDescriptionTooLong": "Описание слишком длинное",
         "widgetNameLabel": "Ваше имя",
     "widgetNamePlaceholder": "Имя и фамилия",
     "widgetEmailLabel": "Email",

@@ -35,7 +35,11 @@ export async function createInvite(input: {
   invitedBy: string;
 }): Promise<{ invite: Invite; token: string } | { error: 'user_exists' }> {
   const pool = getPool();
-  const existing = await pool.query("delete from invites where lower(email) = lower($1) and used_at is null", [
+  const existing = await pool.query("select 1 from users where lower(email) = lower($1)", [
+    input.email,
+  ]);
+  if (existing.rows.length > 0) return { error: "user_exists" };
+  await pool.query("delete from invites where lower(email) = lower($1) and used_at is null", [
     input.email,
   ]);
   const token = randomBytes(32).toString('base64url');
