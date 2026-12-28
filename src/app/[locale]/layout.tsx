@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
-import { careDeskConfig } from "@/care-desk/config/config";
+import { komekdeskConfig } from "@/komekdesk/config/config";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: careDeskConfig.name,
+  title: komekdeskConfig.name,
 };
 
 export function generateStaticParams() {
-  return careDeskConfig.locales.map((locale) => ({ locale }));
+  return komekdeskConfig.locales.map((locale) => ({ locale }));
 }
 
 export default async function RootLayout({
@@ -20,11 +20,11 @@ export default async function RootLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!careDeskConfig.locales.includes(locale)) notFound();
+  if (!komekdeskConfig.locales.includes(locale)) notFound();
 
   const brandVars = {
-    "--cd-primary": careDeskConfig.branding.primaryColor,
-    "--cd-font": careDeskConfig.branding.fontFamily ?? "system-ui",
+    "--cd-primary": komekdeskConfig.branding.primaryColor,
+    "--cd-font": komekdeskConfig.branding.fontFamily ?? "system-ui",
   } as CSSProperties;
 
   return (

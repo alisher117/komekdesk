@@ -1,7 +1,7 @@
 'use client'
 
 import { createInviteAction } from "@/app/actions/invites";
-import { FIELD, PRIMARY_BUTTON } from "@/care-desk/web/dashboard/styles";
+import { FIELD, PRIMARY_BUTTON } from "@/komekdesk/web/dashboard/styles";
 import { useActionState, useState } from "react";
 
 export default function InviteForm({ locale }: { locale: string }) {

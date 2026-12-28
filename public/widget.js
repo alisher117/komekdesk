@@ -1,6 +1,6 @@
 (function () {
   var script = document.currentScript;
-  if (!script || window.CareDesk) return;
+  if (!script || window.Komekdesk) return;
 
   var origin = new URL(script.src).origin;
   var locale = script.getAttribute("data-locale") || "en";
@@ -48,16 +48,16 @@
   window.addEventListener("message", function (event) {
     if (event.origin !== origin || event.source !== frame.contentWindow) return;
     var data = event.data;
-    if (!data || data.source !== "care-desk" || typeof data.open !== "boolean") return;
+    if (!data || data.source !== "komekdesk" || typeof data.open !== "boolean") return;
     open = data.open;
     layout();
   });
   window.addEventListener("resize", layout);
 
-  window.CareDesk = {
+  window.Komekdesk = {
     open: function () {
       if (frame.contentWindow) {
-        frame.contentWindow.postMessage({ source: "care-desk-host", action: "open" }, origin);
+        frame.contentWindow.postMessage({ source: "komekdesk-host", action: "open" }, origin);
       }
     },
   };

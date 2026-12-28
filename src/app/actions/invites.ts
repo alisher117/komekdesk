@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import * as z from "zod";
 import { InvitedFormSchema, type InviteState } from "@/app/lib/definitions";
-import { careDeskConfig } from "@/care-desk/config/config";
+import { komekdeskConfig } from "@/komekdesk/config/config";
 import { getCurrentUser } from "./auth";
-import { sendInviteEmail } from "@/care-desk/host/invite-email";
-import { createInvite, revokeInvite } from "@/care-desk/host/invites";
-import { deleteUser } from "@/care-desk/host/users";
+import { sendInviteEmail } from "@/komekdesk/host/invite-email";
+import { createInvite, revokeInvite } from "@/komekdesk/host/invites";
+import { deleteUser } from "@/komekdesk/host/users";
 
 async function requireAdmin() {
   const user = await getCurrentUser();
@@ -30,7 +30,7 @@ export async function createInviteAction(
   const result = await createInvite({ ...parsed.data, invitedBy: admin.id });
   if ("error" in result) return { error: "That email already has an account.", email };
 
-  const safeLocale = careDeskConfig.locales.includes(locale) ? locale : careDeskConfig.defaultLocale;
+  const safeLocale = komekdeskConfig.locales.includes(locale) ? locale : komekdeskConfig.defaultLocale;
   const origin = (await headers()).get("origin") ?? process.env.APP_URL ?? "";
   const link = `${origin}/${safeLocale}/invite/${result.token}`;
 

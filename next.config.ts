@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
-import { careDeskConfig } from "./src/care-desk/config/config";
-import { DASHBOARD_PATH } from "./src/care-desk/web/routes";
+import { komekdeskConfig } from "./src/komekdesk/config/config";
+import { DASHBOARD_PATH } from "./src/komekdesk/web/routes";
 
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
@@ -11,8 +11,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
     async headers() {
-    const locales = careDeskConfig.locales.join("|");
-    const embedOrigins = process.env.CARE_DESK_EMBED_ORIGINS?.trim() || "*";
+    const locales = komekdeskConfig.locales.join("|");
+    const embedOrigins = process.env.KOMEKDESK_EMBED_ORIGINS?.trim() || "*";
     return [
       { source: `/((?!(?:${locales})/embed$).*)`, headers: securityHeaders },
       {
@@ -28,11 +28,11 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/",
-        destination: `/${careDeskConfig.defaultLocale}${DASHBOARD_PATH}`,
+        destination: `/${komekdeskConfig.defaultLocale}${DASHBOARD_PATH}`,
         permanent: false,
       },
       {
-        source: `/:locale(${careDeskConfig.locales.join("|")})`,
+        source: `/:locale(${komekdeskConfig.locales.join("|")})`,
         destination: `/:locale${DASHBOARD_PATH}`,
         permanent: false,
       },

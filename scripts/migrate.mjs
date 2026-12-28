@@ -4,15 +4,15 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dir = path.join(root, "src", "care-desk", "core", "db", "migrations");
+const dir = path.join(root, "src", "komekdesk", "core", "db", "migrations");
 for (const name of [".env.local", ".env"]) {
   const file = path.join(root, name);
   if (fs.existsSync(file)) process.loadEnvFile(file);
 }
 
-const url = process.env.CARE_DESK_DATABASE_URL ?? process.env.DATABASE_URL;
+const url = process.env.KOMEKDESK_DATABASE_URL ?? process.env.DATABASE_URL;
 if (!url) {
-  console.error("Set CARE_DESK_DATABASE_URL (or DATABASE_URL), e.g. in .env.local");
+  console.error("Set KOMEKDESK_DATABASE_URL (or DATABASE_URL), e.g. in .env.local");
   process.exit(1);
 }
 

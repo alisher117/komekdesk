@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { removeUserAction } from "../actions/invites";
-import { TEXT_LINK } from "@/care-desk/web/dashboard/styles";
+import { TEXT_LINK } from "@/komekdesk/web/dashboard/styles";
 
 export default function RemoveUserButton({
   id,

@@ -1,6 +1,6 @@
 import InviteSignupForm from "@/app/ui/invite-signup-form";
-import { careDeskConfig } from "@/care-desk/config/config";
-import { findValidInvite } from "@/care-desk/host/invites";
+import { komekdeskConfig } from "@/komekdesk/config/config";
+import { findValidInvite } from "@/komekdesk/host/invites";
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +17,7 @@ export default async function InvitePage({
       {invite ? (
         <>
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Join {careDeskConfig.name}</h1>
+            <h1 className="text-2xl font-semibold text-gray-900">Join {komekdeskConfig.name}</h1>
             <p className="mt-1 text-sm text-gray-600">You were invited as {invite.role}.</p>
           </div>
           <InviteSignupForm token={token} locale={locale} email={invite.email} />

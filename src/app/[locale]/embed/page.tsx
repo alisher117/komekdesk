@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import EmbedWidget from "@/app/ui/embed-widget";
-import { getWidgetLabels } from "@/care-desk/host/labels";
+import { getWidgetLabels } from "@/komekdesk/host/labels";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 

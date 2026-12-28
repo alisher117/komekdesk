@@ -1,7 +1,7 @@
 import { revokeInviteAction } from "@/app/actions/invites";
 import InviteForm from "@/app/ui/invite-form";
-import { listPendingInvites } from "@/care-desk/host/invites";
-import { listUsers } from "@/care-desk/host/users";
+import { listPendingInvites } from "@/komekdesk/host/invites";
+import { listUsers } from "@/komekdesk/host/users";
 import RemoveUserButton from "./remove-user-button";
 import {
   CARD,
@@ -9,7 +9,7 @@ import {
   TABLE_HEAD,
   TABLE_ROW,
   TEXT_LINK,
-} from "@/care-desk/web/dashboard/styles";
+} from "@/komekdesk/web/dashboard/styles";
 
 export default async function TeamCard({
   locale,

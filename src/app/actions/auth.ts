@@ -1,10 +1,10 @@
 "use server";
 
 import { InvitedSignupSchema, LoginFormSchema, SetupFormSchema, type FormState } from "@/app/lib/definitions";
-import { careDeskConfig } from "@/care-desk/config/config";
-import { acceptInvite } from "@/care-desk/host/invites";
-import { createFirstAccount, findUserForLogin, getUserById, type User } from "@/care-desk/host/users";
-import { DASHBOARD_PATH } from "@/care-desk/web/routes";
+import { komekdeskConfig } from "@/komekdesk/config/config";
+import { acceptInvite } from "@/komekdesk/host/invites";
+import { createFirstAccount, findUserForLogin, getUserById, type User } from "@/komekdesk/host/users";
+import { DASHBOARD_PATH } from "@/komekdesk/web/routes";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -42,9 +42,9 @@ export async function setup(
 
   await createSession(user.id);
   const locale = String(formData.get("locale") ?? "");
-  const safeLocale = careDeskConfig.locales.includes(locale)
+  const safeLocale = komekdeskConfig.locales.includes(locale)
     ? locale
-    : careDeskConfig.defaultLocale;
+    : komekdeskConfig.defaultLocale;
   redirect(`/${safeLocale}${DASHBOARD_PATH}`);
 }
 
@@ -53,7 +53,7 @@ const DUMMY_HASH = '$2b$12$R9cxizC5JEiFPxtB5t.FKuCTYu1UQXymXRAZOy5BJEM648TOJIPie
 
 function safeLocale(value: unknown): string {
   const locale = String(value ?? "");
-  return careDeskConfig.locales.includes(locale) ? locale : careDeskConfig.defaultLocale;
+  return komekdeskConfig.locales.includes(locale) ? locale : komekdeskConfig.defaultLocale;
 }
 
 export async function login(state: FormState, formData: FormData): Promise<FormState> {

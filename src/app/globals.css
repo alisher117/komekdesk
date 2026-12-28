@@ -2,13 +2,13 @@
 
 @custom-variant shorter (@media (max-height: 640px));
 
-/* --cd-primary and --cd-font are set on <html> from src/care-desk/config/config.ts */
+/* --cd-primary and --cd-font are set on <html> from src/komekdesk/config/config.ts */
 @theme inline {
   --color-brand: var(--cd-primary);
   --font-sans: var(--cd-font), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Animations the Care Desk widget and dashboard rely on. */
+/* Animations the Komekdesk widget and dashboard rely on. */
 @theme {
   --animate-widget-in: widget-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-widget-out: widget-out 0.2s ease-in forwards;

@@ -2,7 +2,7 @@ import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
-const COOKIE = "care_desk_session";
+const COOKIE = "komekdesk_session";
 const MAX_AGE_SECONDS = 60 * 60 * 12;
 
 export interface SessionPayload {

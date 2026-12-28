@@ -16,18 +16,18 @@ const eslintConfig = [
   },
   {
     // The one law of the module: core and web never reach into the host app.
-    files: ["src/care-desk/core/**", "src/care-desk/web/**", "src/care-desk/config/**"],
+    files: ["src/komekdesk/core/**", "src/komekdesk/web/**", "src/komekdesk/config/**"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
-              group: ["@/*", "!@/care-desk", "!@/care-desk/**"],
-              message: "Care Desk core/web/config must not import from the host app.",
+              group: ["@/*", "!@/komekdesk", "!@/komekdesk/**"],
+              message: "Komekdesk core/web/config must not import from the host app.",
             },
             {
-              group: ["**/host/**", "@/care-desk/host/**"],
+              group: ["**/host/**", "@/komekdesk/host/**"],
               message: "Only routes and pages may import the host layer.",
             },
           ],

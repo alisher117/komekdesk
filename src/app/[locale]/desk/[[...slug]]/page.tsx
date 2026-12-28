@@ -1,15 +1,15 @@
 import { getCurrentUser, logout } from "@/app/actions/auth";
 import TeamCard from "@/app/ui/team-card";
-import { getDashboardLabels } from "@/care-desk/host/labels";
-import CareDeskDashboard from "@/care-desk/web/dashboard/CareDeskDashboard";
-import type { View } from "@/care-desk/web/types";
+import { getDashboardLabels } from "@/komekdesk/host/labels";
+import KomekdeskDashboard from "@/komekdesk/web/dashboard/KomekdeskDashboard";
+import type { View } from "@/komekdesk/web/types";
 import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 const VIEWS: readonly View[] = ["overview", "settings", "account"];
 
-export default async function CareDeskPage({
+export default async function KomekdeskPage({
   params,
 }: {
   params: Promise<{ locale: string; slug?: string[] }>;
@@ -24,7 +24,7 @@ export default async function CareDeskPage({
   const tab =
     first && VIEWS.includes(first as View) ? (first as View) : undefined;
   return (
-    <CareDeskDashboard
+    <KomekdeskDashboard
       operatorName={user.name || labels.commonUserFallback}
       canAdmin={user.role === "admin"}
       initialTab={tab}

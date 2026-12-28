@@ -3,15 +3,15 @@
 //   npm run email:preview
 import fs from "node:fs";
 import path from "node:path";
-import { emailCopy } from "../src/care-desk/host/email-copy.ts";
+import { emailCopy } from "../src/komekdesk/host/email-copy.ts";
 import {
   renderStatusEmail,
   renderTicketAssignedEmail,
   renderTicketCreatedEmail,
   type RenderedEmail,
-} from "../src/care-desk/host/email-template.ts";
+} from "../src/komekdesk/host/email-template.ts";
 
-const brand = "Care Desk";
+const brand = "Komekdesk";
 const theme = { accentColor: "#2563eb" };
 const base = "http://localhost:3000";
 
