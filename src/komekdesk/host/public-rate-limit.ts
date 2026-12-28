@@ -7,13 +7,13 @@ const IP_WINDOW_MINUTES = 10;
 const MAX_PER_EMAIL = 5;
 const EMAIL_WINDOW_MINUTES = 60;
 
-export function clientIp(req: Request): string {
+export function clientIp(req: { headers: Pick<Headers, "get"> }): string {
   const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || req.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
 
-function hashIp(ip: string): string {
+export function hashIp(ip: string): string {
   return createHmac("sha256", process.env.SESSION_SECRET ?? "komekdesk").update(ip).digest("hex");
 }
 

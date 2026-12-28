@@ -94,6 +94,18 @@ Admins invite people from **Settings** in the dashboard. An invite link works on
 | Assign tickets, manage categories | No | Yes |
 | Invite and remove people | No | Yes |
 
+## Rate limits
+
+| | Limit |
+| --- | --- |
+| Login, one account from one IP address | 5 attempts per 15 minutes |
+| Login, one IP address | 20 attempts per 15 minutes |
+| Login, one account from any address | 50 attempts per 15 minutes |
+| Public form, one IP address | 10 requests per 10 minutes |
+| Public form, one email address | 5 requests per hour |
+
+IP addresses are stored only as hashes. They are read from the `x-forwarded-for` header, so run the app behind a proxy that sets it, as Vercel does.
+
 ## Development
 
 | Command | What it does |
@@ -119,13 +131,12 @@ public/
 
 **The one rule:** `core/`, `web/` and `config/` never import from `host/` or `app/`. ESLint enforces it. It keeps the desk separate from how you handle users, so you can replace the built-in login by rewriting [`host/identity-adapter.ts`](src/komekdesk/host/identity-adapter.ts).
 
-To add a migration, create the next numbered `.sql` file in `src/komekdesk/core/db/migrations/` with its own `begin; ... commit;`. Ticket tables are prefixed `care_`; the account tables are `users`, `invites` and `public_submissions`, so use a separate database if another app already has tables with those names.
+To add a migration, create the next numbered `.sql` file in `src/komekdesk/core/db/migrations/` with its own `begin; ... commit;`. Ticket tables are prefixed `care_`; the account tables are `users`, `invites`, `public_submissions` and `login_attempts`, so use a separate database if another app already has tables with those names.
 
 ## Known limits
 
 - PostgreSQL only.
 - There is no password reset. An admin can remove the account and send a new invite.
-- Login attempts are not rate limited yet. The public form is: 10 requests per 10 minutes per IP address, and 5 per hour per email address.
 - The Russian and Kazakh texts are drafts and need a native review, Kazakh especially.
 - Emails to requesters use the default language, because tickets do not record the visitor's language.
 - Due dates in emails, metrics and exports use the server's time zone.

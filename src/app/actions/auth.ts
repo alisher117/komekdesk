@@ -3,9 +3,12 @@
 import { InvitedSignupSchema, LoginFormSchema, SetupFormSchema, type FormState } from "@/app/lib/definitions";
 import { komekdeskConfig } from "@/komekdesk/config/config";
 import { acceptInvite } from "@/komekdesk/host/invites";
+import { LOGIN_WINDOW_MINUTES, allowLoginAttempt, clearLoginAttempts } from "@/komekdesk/host/login-rate-limit";
+import { clientIp } from "@/komekdesk/host/public-rate-limit";
 import { createFirstAccount, findUserForLogin, getUserById, type User } from "@/komekdesk/host/users";
 import { DASHBOARD_PATH } from "@/komekdesk/web/routes";
 import bcrypt from "bcryptjs";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import * as z from "zod";
@@ -65,6 +68,11 @@ export async function login(state: FormState, formData: FormData): Promise<FormS
     return { errors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
+  const ip = clientIp({ headers: await headers() });
+  if (!(await allowLoginAttempt(ip, parsed.data.email))) {
+    return { message: `Too many attempts. Try again in ${LOGIN_WINDOW_MINUTES} minutes.`, values };
+  }
+
   const user = await findUserForLogin(parsed.data.email);
   const password_confirm = await bcrypt.compare(parsed.data.password, user?.passwordHash ?? DUMMY_HASH);
 
@@ -72,6 +80,7 @@ export async function login(state: FormState, formData: FormData): Promise<FormS
     return { message: 'invalid email or password', values };
   }
 
+  await clearLoginAttempts(ip, parsed.data.email);
   await createSession(user.id)
   redirect(`/${safeLocale(formData.get("locale"))}${DASHBOARD_PATH}`);
 }
