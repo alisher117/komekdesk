@@ -10,6 +10,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: __dirname,
+  serverExternalPackages: ["exceljs"],
     async headers() {
     const locales = komekdeskConfig.locales.join("|");
     const embedOrigins = process.env.KOMEKDESK_EMBED_ORIGINS?.trim() || "*";
