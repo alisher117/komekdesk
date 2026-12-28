@@ -1,90 +1,135 @@
 # Komekdesk
 
-A one-way support desk: people submit requests through an in-app widget, operators work them in a dashboard. Each request becomes a numbered ticket with a category, priority, assignee, due date, notes and a status that moves through open, pending, resolved and closed. Status changes need a comment, which is emailed to the requester.
+An open-source support desk you host yourself. Visitors send requests through a chat-style widget that you add to any website with one script tag. Your team works them in a dashboard.
 
-Next.js 15 (App Router), React 19, Tailwind v4, PostgreSQL.
+- **Widget** for any site: name, email, optional phone, category and message. No visitor account needed.
+- **Dashboard** with numbered tickets, categories, priorities, assignees, due dates, internal notes, metrics and Excel export.
+- **Team accounts** by invite, with operator and admin roles.
+- **Email** to the requester when a ticket's status changes, and to operators when they are assigned one (optional).
+- **English, Russian and Kazakh** interface.
 
-> **This shell has no authentication.** Every visitor is the same requester, and anyone who opens `/desk` is an operator with admin rights. Keep it on a trusted network until you replace [`src/komekdesk/host/identity-adapter.ts`](src/komekdesk/host/identity-adapter.ts).
+It is one-way: requesters get a ticket number and status emails, but there is no live chat and no page for tracking a ticket.
+
+Built with Next.js 15, React 19, Tailwind v4 and PostgreSQL.
 
 ## Quick start
 
+You need Node.js 20.18 or newer and an empty PostgreSQL database. A free [Neon](https://neon.tech) database works.
+
 ```bash
+git clone https://github.com/alisher117/komekdesk.git
+cd komekdesk
 npm install
-cp .env.example .env.local      # set KOMEKDESK_DATABASE_URL to an empty database
-npm run migrate                 # creates the schema, no data
+cp .env.example .env.local      # then set DATABASE_URL and SESSION_SECRET
+npm run migrate                 # creates the tables
 npm run dev
 ```
 
-- `http://localhost:3000/en/desk` is the operator dashboard (`/` and `/en` redirect there).
-- The requester widget is not mounted on any page; see [Mounting the widget](#mounting-the-widget-in-another-app).
+Open `http://localhost:3000`. With no users yet, it takes you to the setup page, where the first account you create becomes the admin. The setup page then stops existing.
+
+> Create the first account as soon as you deploy. Until you do, anyone who finds the address can.
+
+## Add the widget to a website
+
+Put this before `</body>` on any page, with your own Komekdesk address:
+
+```html
+<script src="https://support.example.com/widget.js" data-locale="en" async></script>
+```
+
+| Attribute | Values | Default |
+| --- | --- | --- |
+| `data-locale` | `en`, `ru`, `kk` | `en` |
+| `data-position` | `right`, `left` | `right` |
+
+To open it from your own button, call `Komekdesk.open()`:
+
+```html
+<button type="button" onclick="Komekdesk.open()">Contact support</button>
+```
+
+Any site can embed the widget by default. To limit that, set `KOMEKDESK_EMBED_ORIGINS` and rebuild.
+
+To try it locally, keep `npm run dev` running, then in a second terminal:
+
+```bash
+python3 -m http.server 8080 --directory docs
+```
+
+Open `http://localhost:8080/embed-demo.html`. Opening the file directly from disk does not work, because browsers block the frame.
+
+## Configuration
+
+Set these in `.env.local`, or in your host's environment settings.
+
+| Variable | Required | What it does |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string. `KOMEKDESK_DATABASE_URL` overrides it if both are set. |
+| `SESSION_SECRET` | Yes | Signs the login cookie. At least 32 characters. |
+| `APP_URL` | For email | Public address of the app, used for links in emails. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | No | Email delivery over STARTTLS (port 587). Without `SMTP_HOST`, emails are skipped. |
+| `KOMEKDESK_NOTIFY_EMAIL` | No | Inbox that gets a message for every new ticket. |
+| `KOMEKDESK_EMBED_ORIGINS` | No | Sites allowed to embed the widget, space-separated. Read at build time. |
+
+Name, colour, font, logo and languages are in [`src/komekdesk/config/config.ts`](src/komekdesk/config/config.ts).
+
+## Deploy
+
+Any host that runs Next.js with a Node.js server works. Set the variables above, then build with:
+
+```bash
+npm run migrate && npm run build
+```
+
+Migrations are applied once each, so running them on every deploy is safe. On Vercel, enter that line as the project's build command and choose a function region close to your database.
+
+## Team and roles
+
+Admins invite people from **Settings** in the dashboard. An invite link works once and expires after 7 days. If email is set up the link is sent for you; you can always copy it yourself.
+
+| | Operator | Admin |
+| --- | --- | --- |
+| See all tickets | Yes | Yes |
+| Update a ticket | Only if assigned to them | Yes |
+| Assign tickets, manage categories | No | Yes |
+| Invite and remove people | No | Yes |
+
+## Development
 
 | Command | What it does |
 | --- | --- |
-| `npm run migrate` | Applies pending SQL migrations, once each. `npm run migrate -- status` only lists them. |
-| `npm run build` | Production build. This is the gate; `tsc` alone is not enough. |
-| `npm test` | Vitest unit tests. |
-| `npm run lint` | ESLint, including the import boundary below. |
+| `npm run dev` | Development server. |
+| `npm run build` | Production build, including type checks. |
+| `npm test` | Unit tests. |
+| `npm run lint` | ESLint, including the import rule below. |
+| `npm run migrate` | Applies pending migrations. `npm run migrate -- status` only lists them. |
 | `npm run email:preview` | Writes every notification email to `email-preview-*.html`. |
-
-The database starts with the schema and six seed categories (IT and Finance visible in the widget). There are no tickets, operators or users. The first request to the dashboard creates the operator row for the dev operator.
-
-## Layout
 
 ```
 src/
   komekdesk/
-    core/      domain, state machine, services, repositories, SQL migrations
-    config/    name, branding, locales, English labels, locale files
-    web/       widget, dashboard, API client (React, no host knowledge)
-    host/      everything specific to the app the desk is mounted in
-  app/
-    [locale]/desk/[[...slug]]/        dashboard page
-    api/komekdesk/                    route handlers
-scripts/
-  migrate.mjs, email-preview.mts
+    core/      domain, services, repositories, SQL migrations
+    config/    name, branding, languages, interface text
+    web/       widget and dashboard (React)
+    host/      users, invites, email, permissions
+  app/         pages, login actions, API routes
+public/
+  widget.js    the embed script
 ```
 
-**The one rule:** `core/`, `web/` and `config/` never import from the host app or from `host/`. Only routes and pages import `host/`. ESLint enforces it (`no-restricted-imports` in `eslint.config.mjs`). This is what keeps the desk liftable into another app.
+**The one rule:** `core/`, `web/` and `config/` never import from `host/` or `app/`. ESLint enforces it. It keeps the desk separate from how you handle users, so you can replace the built-in login by rewriting [`host/identity-adapter.ts`](src/komekdesk/host/identity-adapter.ts).
 
-## Where to plug things in
+To add a migration, create the next numbered `.sql` file in `src/komekdesk/core/db/migrations/` with its own `begin; ... commit;`. Ticket tables are prefixed `care_`; the account tables are `users`, `invites` and `public_submissions`, so use a separate database if another app already has tables with those names.
 
-| To change | Edit | Notes |
-| --- | --- | --- |
-| Name, colour, font, logo, locales | `config/config.ts` | The colour drives the dashboard, widget and emails. |
-| Who the user is (auth) | `host/identity-adapter.ts` | Implement `IdentityAdapter` against your session. Return `null` to deny. `moderator: true` is the admin flag: it can assign tickets and manage categories. |
-| Denied responses, login redirect | `host/route-guards.ts`, `web/routes.ts` | Answer 401 with `reason: "session_idle"` or `"session_ended"` and set `LOGIN_PATH`; the dashboard then redirects to it. |
-| Sign-out button | `app/[locale]/desk/[[...slug]]/page.tsx` | Pass `onSignOut` to `<KomekdeskDashboard>`; the menu item appears when it is set. |
-| Operator list, operator contacts | `host/operator-directory.ts` | Komekdesk stores only the host user id. Look up email, locale and "still has access" in your user store. |
-| Account page fields | `host/operator-profile.ts` | Phone, department, position, last sign-in are empty until you fill them. |
-| Requester details on a ticket | `Requester.profile` in the identity adapter | Any key/value pairs; they are snapshotted onto the ticket. `phone` is also copied to the contact column. |
-| UI translations | `config/locales/*.json`, `host/labels.ts` | English in `config/labels.ts` is the source of truth. A missing or broken value falls back to English. |
-| Email wording | `host/email-copy.ts` | English and Russian. Other locales get English. |
-| Email delivery | `SMTP_*` in `.env.local` | Without `SMTP_HOST`, emails are logged and skipped. |
-| Dashboard URL | `web/routes.ts` + move the page folder | Default `/desk`. |
+## Known limits
 
-## Mounting the widget in another app
+- PostgreSQL only.
+- There is no password reset. An admin can remove the account and send a new invite.
+- Login attempts are not rate limited yet. The public form is: 10 requests per 10 minutes per IP address, and 5 per hour per email address.
+- The Russian and Kazakh texts are drafts and need a native review, Kazakh especially.
+- Emails to requesters use the default language, because tickets do not record the visitor's language.
+- Due dates in emails, metrics and exports use the server's time zone.
 
-```tsx
-import KomekdeskWidget from "@/komekdesk/web/widget/KomekdeskWidget";
-import { getWidgetLabels } from "@/komekdesk/host/labels";
+## License
 
-<KomekdeskWidget labels={await getWidgetLabels(locale)} />
-```
-
-The host's global CSS must define the `widget-*`, `fade-in` and `float` animations (and the `brand` colour token for the dashboard); copy them from `src/app/globals.css`.
-
-To open the widget from your own button: `openKomekdeskWidget()` from `@/komekdesk/web/widget/open`.
-
-## Database
-
-Migrations live in `src/komekdesk/core/db/migrations/` and all tables are prefixed `care_`, so the desk can share a database with another app. `npm run migrate` records what it applied in `care_schema_migrations`. If the tables already exist without that record (schema applied by hand), it stops instead of re-running from the start.
-
-To add a migration, add the next numbered `.sql` file with its own `begin; ... commit;`.
-
-## Known gaps
-
-- No authentication, users or operator management (granting and revoking operator access). All three belong in `host/`.
-- Russian and Kazakh UI strings are drafts and need a native review, Kazakh especially.
-- Emails go out in the desk's default locale; tickets do not record the requester's language.
-- Due dates in emails and the day boundaries of metrics/export use the server's time zone.
-# komekdesk
+[MIT](LICENSE)
